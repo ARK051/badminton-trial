@@ -130,6 +130,15 @@ tr:last-child td{border-bottom:0}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.team{overflow:hidden}
+.names{overflow-wrap:anywhere}
+.ctl{display:grid;grid-template-columns:minmax(44px,56px) minmax(0,1fr) minmax(44px,56px) minmax(48px,62px);gap:8px}
+.step,.q,.score{width:100%;min-width:0;flex:none}
+.grid{grid-template-columns:repeat(4,1fr);gap:10px}
+.pn{aspect-ratio:1/.8;font-size:26px}
+.sheet{max-height:92vh;max-height:calc(100dvh - 32px)}
+@media (max-width:360px){.step{font-size:22px}.q{font-size:15px}.score{font-size:26px}.names{font-size:17px}.vscore{font-size:32px;min-width:48px}}
 .statusrow{margin-top:8px}
 .sync{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:4px 11px;background:rgba(255,255,255,.18);color:#fff}
 .sync.ok{background:var(--lime);color:var(--green-d)}
@@ -20766,7 +20775,7 @@ function hhmm(d){ function p(n){return (n<10?"0":"")+n;} return p(d.getHours())+
 function errMsg(e){
   if(!e) return "Unknown error";
   var m = e.message || String(e);
-  if(e.code==="42501" || /row-level security/i.test(m)) return "Not allowed - this login is not the admin account";
+  if(e.code==="42501" || /row-level security|permission denied/i.test(m)) return "Refused by the database: "+m+(e.code?" (code "+e.code+")":"");
   if(/failed to fetch|network/i.test(m)) return "No connection";
   return m;
 }
@@ -20833,6 +20842,7 @@ function updateStatus(){
   if(isAdmin){
     if(!sb){ txt="Admin - saving on this phone only"; cls+=" warn"; }
     else if(n && conn.error){ txt="Admin - offline, "+n+" waiting to upload"; cls+=" warn"; }
+    else if(conn.error){ txt="Admin - problem saving, see Admin tab"; cls+=" warn"; }
     else if(n){ txt="Admin - saving..."; }
     else { txt="Admin - synced, viewers see this live"; cls+=" ok"; }
   } else {
@@ -20957,7 +20967,7 @@ function pickerHTML(){
   var p=picker.k.split("-"), rn=parseInt(p[0],10), cn=parseInt(p[1],10), ti=picker.t;
   var r=ROUNDS[rn-1], m=r.matches.filter(function(x){return x.court===cn;})[0];
   var arr=ti===0?m.a:m.b, s=getScore(rn,cn), cur=s[ti], st=status(s[0],s[1]);
-  var max=Math.max(21,S.target), g="";
+  var max=S.target, g="";
   for(var i=0;i<=max;i++){ g+='<button class="pn'+(cur===i?' on':'')+(i===S.target&&cur!==i?' tg':'')+'" data-act="choose" data-v="'+i+'" aria-label="Score '+i+'"'+(cur===i?' aria-pressed="true"':'')+'>'+i+'</button>'; }
   return '<div class="modal" data-act="closepick" id="pickmodal"><div class="sheet" role="dialog" aria-modal="true" aria-label="Select score">'+
     '<h3>Court '+cn+' - Round '+rn+'<span class="pill'+(st==="valid"?' ok':'')+'">'+(st==="valid"?"Scored":st==="empty"?"Not started":"In progress")+'</span></h3>'+
